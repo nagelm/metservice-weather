@@ -507,8 +507,8 @@ async def test_marine_skip_setup_creates_no_marine_device_entities(hass):
     assert not any(s.entity_description.device == "marine" for s in added)
     marine_identifier = (DOMAIN, f"{coord.location}_marine")
     for sensor in added:
-        assert sensor.device_info["identifiers"] != {marine_identifier}
-        assert sensor.device_info["identifiers"] == {(DOMAIN, coord.location)}
+        assert sensor.device_info.identifiers != {marine_identifier}
+        assert sensor.device_info.identifiers == {(DOMAIN, coord.location)}
 
 
 async def test_marine_enabled_setup_groups_marine_sensors_under_their_own_device(hass):
@@ -575,7 +575,7 @@ async def test_marine_enabled_setup_groups_marine_sensors_under_their_own_device
     marine_identifier = (DOMAIN, f"{coord.location}_marine")
 
     for sensor in marine_sensors:
-        info = sensor.device_info
+        info = sensor.device_info.as_dict()
         assert info["identifiers"] == {marine_identifier}
         assert info["identifiers"] != {location_identifier}
         assert info["via_device_id"] == coord.location_device_id
@@ -583,7 +583,7 @@ async def test_marine_enabled_setup_groups_marine_sensors_under_their_own_device
         assert info["name"] == "Kapiti and Wellington"
 
     for sensor in location_sensors:
-        info = sensor.device_info
+        info = sensor.device_info.as_dict()
         assert info["identifiers"] == {location_identifier}
         assert info.get("via_device") is None
         assert info.get("via_device_id") is None
