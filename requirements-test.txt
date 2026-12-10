@@ -1,3 +1,4 @@
 # Keep this pair matched.
 homeassistant==2026.12.2
 pytest-homeassistant==2026.12.2
+pytest-cov==7.1.0
