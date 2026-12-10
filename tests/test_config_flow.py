@@ -166,7 +166,7 @@ async def test_marine_fetch_fails_gracefully(hass, mock_coordinator_refresh):
 
 async def test_reconfigure(hass, mock_marine_session):
     """Reconfigure flow pre-fills existing entry data and updates on submit."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     existing_entry = MockConfigEntry(
         domain=DOMAIN,
@@ -318,7 +318,7 @@ def test_resolve_url_fallback_slug(hass):
 
 async def test_reconfigure_prefills_marine_region(hass, mock_coordinator_refresh):
     """Reconfigure of an entry with a marine_region pre-fills the region label."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     existing_entry = MockConfigEntry(
         domain=DOMAIN,
@@ -463,7 +463,7 @@ async def test_auto_hide_seasonal_empty_section_defaults_false(
 
 async def test_reconfigure_prefills_auto_hide_seasonal(hass, mock_marine_session):
     """Reconfigure of an entry with auto_hide_seasonal=True pre-fills the toggle and opens the section."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     existing_entry = MockConfigEntry(
         domain=DOMAIN,
@@ -507,7 +507,7 @@ async def test_reconfigure_collapses_advanced_section_when_disabled(
     hass, mock_marine_session
 ):
     """Reconfigure of an entry with auto_hide_seasonal=False renders the Advanced section collapsed."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     existing_entry = MockConfigEntry(
         domain=DOMAIN,
@@ -727,7 +727,7 @@ async def test_reconfigure_with_both_locations_cleared_errors(
 
 
 def _custom_entry(hass, location, name="Makarau"):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -804,7 +804,7 @@ async def test_reconfigure_onto_another_entrys_location_aborts(
 
 async def test_reconfigure_custom_location_opens_advanced(hass, mock_marine_session):
     """An entry on an unlisted location reopens with Advanced expanded and the path filled in."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     custom = "/towns-cities/regions/auckland/locations/makarau"
     existing_entry = MockConfigEntry(

@@ -60,9 +60,8 @@ pytest tests/
 
 Alternatively, `scripts/test.sh tests/` activates a venv at
 `$METSERVICE_VENV_DIR` (defaulting to `~/.venv/metservice-weather`) before
-running pytest. Note that pytest requires Linux/macOS —
-`pytest-homeassistant-custom-component` needs `fcntl`, which isn't available
-on Windows.
+running pytest. Note that pytest requires Linux/macOS, because Home Assistant
+doesn't run on Windows.
 
 CI enforces a 95% coverage gate as well as ruff; pull requests must pass both.
 

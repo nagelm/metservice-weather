@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 import custom_components.metservice_weather.sensor as sensor_module
 from custom_components.metservice_weather.const import DOMAIN, CONF_AUTO_HIDE_SEASONAL

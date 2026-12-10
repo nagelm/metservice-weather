@@ -5,11 +5,12 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 from homeassistant import data_entry_flow
+from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.metservice_weather.const import DOMAIN
 from custom_components.metservice_weather.coordinator import (
@@ -181,7 +182,7 @@ async def test_fixable_issue_fix_flow_renames_entity_and_clears_issue(hass):
 
     assert await async_setup_component(hass, "repairs", {})
     await hass.async_block_till_done()
-    flow_manager = hass.data["repairs"]["flow_manager"]
+    flow_manager = repairs_flow_manager(hass)
 
     result = await flow_manager.async_init(DOMAIN, data={"issue_id": issue_id})
     assert result["type"] == data_entry_flow.FlowResultType.FORM
@@ -475,7 +476,7 @@ async def test_multiple_candidates_consolidate_into_one_fixable_issue(hass):
 
     assert await async_setup_component(hass, "repairs", {})
     await hass.async_block_till_done()
-    flow_manager = hass.data["repairs"]["flow_manager"]
+    flow_manager = repairs_flow_manager(hass)
     result = await flow_manager.async_init(
         DOMAIN, data={"issue_id": _fixable_issue_id(entry)}
     )

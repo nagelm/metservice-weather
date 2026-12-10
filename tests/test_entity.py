@@ -39,7 +39,7 @@ async def test_location_device_prefers_api_label(hass):
     coord = _make_coordinator(hass)
     coord.data = MetServicePublicData(location_name="Porirua")
     ent = MetServiceEntity(coord)
-    assert ent.device_info["name"] == "Porirua"
+    assert ent.device_info.name == "Porirua"
 
 
 async def test_location_device_falls_back_to_entry_name_for_unknown_path(hass):
@@ -57,7 +57,7 @@ async def test_location_device_falls_back_to_entry_name_for_unknown_path(hass):
     coord = WeatherUpdateCoordinator(hass, config)
     coord.data = None
     ent = MetServiceEntity(coord)
-    assert ent.device_info["name"] == "My Custom Name"
+    assert ent.device_info.name == "My Custom Name"
 
 
 async def test_marine_fallback_uses_resolved_location_label(hass):
@@ -65,7 +65,7 @@ async def test_marine_fallback_uses_resolved_location_label(hass):
     coord = _make_coordinator(hass)
     coord.data = MetServicePublicData(location_name="Porirua")
     ent = MetServiceEntity(coord, device="marine")
-    assert ent.device_info["name"] == "Porirua Marine"
+    assert ent.device_info.name == "Porirua Marine"
 
 
 def test_marine_device_name_known_slug_matches_metservice_label():
@@ -95,7 +95,7 @@ async def test_location_device_is_the_default(hass):
     """The default device="location" builds the original town/rural device."""
     coord = _make_coordinator(hass)
     ent = MetServiceEntity(coord)
-    info = ent.device_info
+    info = ent.device_info.as_dict()
     assert info["identifiers"] == {(DOMAIN, coord.location)}
     assert info["name"] == "Napier"
     assert info.get("via_device") is None
@@ -113,7 +113,7 @@ async def test_marine_device_has_distinct_identifier_and_via_device(hass):
     )
     coord.location_device_id = "parent-device-id"
     ent = MetServiceEntity(coord, device="marine")
-    info = ent.device_info
+    info = ent.device_info.as_dict()
     assert info["identifiers"] == {(DOMAIN, f"{coord.location}_marine")}
     assert info["identifiers"] != {(DOMAIN, coord.location)}
     assert info["via_device_id"] == "parent-device-id"
@@ -131,7 +131,7 @@ async def test_marine_device_omits_via_device_id_when_parent_unregistered(hass):
         ),
     )
     assert coord.location_device_id is None
-    info = MetServiceEntity(coord, device="marine").device_info
+    info = MetServiceEntity(coord, device="marine").device_info.as_dict()
     assert "via_device_id" not in info
     assert "via_device" not in info
 
@@ -140,7 +140,7 @@ async def test_marine_device_falls_back_to_location_name_when_no_marine_url(hass
     """No tide/boating/surf URL configured falls back to a location-based name."""
     coord = _make_coordinator(hass)
     ent = MetServiceEntity(coord, device="marine")
-    assert ent.device_info["name"] == "Napier Marine"
+    assert ent.device_info.name == "Napier Marine"
 
 
 async def test_marine_and_location_devices_share_manufacturer_and_model(hass):
@@ -154,9 +154,9 @@ async def test_marine_and_location_devices_share_manufacturer_and_model(hass):
     )
     location_info = MetServiceEntity(coord).device_info
     marine_info = MetServiceEntity(coord, device="marine").device_info
-    assert location_info["manufacturer"] == marine_info["manufacturer"]
-    assert location_info["model"] == marine_info["model"]
-    assert location_info["configuration_url"] == marine_info["configuration_url"]
+    assert location_info.manufacturer == marine_info.manufacturer
+    assert location_info.model == marine_info.model
+    assert location_info.configuration_url == marine_info.configuration_url
 
 
 async def test_marine_sensor_composed_friendly_name_changes_from_location_device(hass):
@@ -176,7 +176,7 @@ async def test_marine_sensor_composed_friendly_name_changes_from_location_device
     sensor = WeatherSensor(coord, desc)
     assert sensor.has_entity_name is True
 
-    device_name = sensor.device_info["name"]
+    device_name = sensor.device_info.name
     entity_name = sensor.entity_description.name
     assert device_name == "Kapiti and Wellington"
     assert entity_name == "Next high tide"
@@ -184,7 +184,7 @@ async def test_marine_sensor_composed_friendly_name_changes_from_location_device
     composed = f"{device_name} {entity_name}"
     assert composed == "Kapiti and Wellington Next high tide"
 
-    old_device_name = MetServiceEntity(coord).device_info["name"]
+    old_device_name = MetServiceEntity(coord).device_info.name
     assert old_device_name == "Napier"
     assert f"{old_device_name} {entity_name}" == "Napier Next high tide"
     assert composed != f"{old_device_name} {entity_name}"

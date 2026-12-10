@@ -16,4 +16,4 @@ updates:
       test-harness:
         patterns:
           - "homeassistant"
-          - "pytest-homeassistant-custom-component"
+          - "pytest-homeassistant"

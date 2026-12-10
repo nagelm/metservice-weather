@@ -89,7 +89,14 @@ class MetServiceEntity(CoordinatorEntity[WeatherUpdateCoordinator]):
         super().__init__(coordinator)
         location_label = _location_device_name(coordinator)
         if device == "marine":
-            device_info = DeviceInfo(
+            # Pass via_device_id only when the parent is registered: HA 2026.12
+            # deprecates setting DeviceInfo fields by key after construction.
+            via_device = (
+                {}
+                if coordinator.location_device_id is None
+                else {"via_device_id": coordinator.location_device_id}
+            )
+            self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{coordinator.location}_marine")},
                 name=_marine_device_name(
                     coordinator.marine_region_slug, location_label
@@ -97,10 +104,8 @@ class MetServiceEntity(CoordinatorEntity[WeatherUpdateCoordinator]):
                 manufacturer=MANUFACTURER,
                 model=_MODEL,
                 configuration_url=_CONFIGURATION_URL,
+                **via_device,
             )
-            if coordinator.location_device_id is not None:
-                device_info["via_device_id"] = coordinator.location_device_id
-            self._attr_device_info = device_info
         else:
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, coordinator.location)},
