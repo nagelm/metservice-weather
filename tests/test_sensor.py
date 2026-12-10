@@ -444,7 +444,7 @@ async def test_sensor_setup_entry_public_skips_tide_sensors(hass):
     from custom_components.metservice_weather.sensor import (
         async_setup_entry,
     )
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.metservice_weather.const import DOMAIN
 
     entry = MockConfigEntry(
@@ -478,7 +478,7 @@ async def test_sensor_setup_entry_public_skips_tide_sensors(hass):
 async def test_marine_skip_setup_creates_no_marine_device_entities(hass):
     """With no marine URLs configured, no entity is grouped under the marine device."""
     from custom_components.metservice_weather.sensor import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.metservice_weather.const import DOMAIN
 
     entry = MockConfigEntry(
@@ -514,7 +514,7 @@ async def test_marine_skip_setup_creates_no_marine_device_entities(hass):
 async def test_marine_enabled_setup_groups_marine_sensors_under_their_own_device(hass):
     """Marine sensors land on a device distinct from the location device."""
     from custom_components.metservice_weather.sensor import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.metservice_weather.const import DOMAIN
 
     tide_url = (
@@ -592,7 +592,7 @@ async def test_marine_enabled_setup_groups_marine_sensors_under_their_own_device
 async def test_setup_entry_rural_skips_observation_sensors(hass):
     """A rural-like coordinator (all capability flags False) skips observation and breakdown sensors while still creating ungated sensors."""
     from custom_components.metservice_weather.sensor import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.metservice_weather.const import (
         DOMAIN,
         FIELD_TEMP,
@@ -660,7 +660,7 @@ async def test_setup_entry_rural_skips_observation_sensors(hass):
 async def test_setup_entry_towns_creates_observation_sensors(hass):
     """A towns-cities coordinator with observations and breakdown present creates the sensors that the rural-like default coordinator skips."""
     from custom_components.metservice_weather.sensor import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.metservice_weather.const import (
         DOMAIN,
         FIELD_TEMP,
@@ -718,7 +718,7 @@ async def test_setup_entry_towns_creates_observation_sensors(hass):
 async def test_setup_entry_removes_stale_registry_entries(hass):
     """Registry entries for sensors the location no longer provides are removed, while still-provided sensors and the weather-domain entity are left untouched."""
     from custom_components.metservice_weather.sensor import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from homeassistant.helpers import entity_registry as er
     from custom_components.metservice_weather.const import DOMAIN, FIELD_TEMP
 
@@ -765,7 +765,7 @@ async def test_setup_entry_removes_stale_registry_entries(hass):
 async def test_setup_entry_removes_deprecated_pollen_registry_entries(hass):
     """pollen_levels/pollen_type were removed in v2026.9.0, so pre-existing registry rows are now stale and pruned; pollen itself is still created."""
     from custom_components.metservice_weather.sensor import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from homeassistant.helpers import entity_registry as er
     from custom_components.metservice_weather.const import DOMAIN
 
@@ -1173,7 +1173,7 @@ def test_warning_details_zero_when_clear():
 def _warning_details_migration_harness(hass, disabled_by):
     """Entry + pre-existing warning_details registry row with the given disable."""
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from custom_components.metservice_weather.const import DOMAIN
 
     entry = MockConfigEntry(

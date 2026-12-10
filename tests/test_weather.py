@@ -46,7 +46,7 @@ def _make_coordinator(
 async def test_weather_setup_entry_public(hass):
     """async_setup_entry creates a single MetServiceForecastPublic entity."""
     from custom_components.metservice_weather.weather import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -752,7 +752,7 @@ async def test_forecast_hour_fallback_none_when_no_hourly_data(hass):
 async def test_weather_setup_removes_stale_weather_registry_entries(hass):
     """Stale weather-domain registry rows are pruned; the current weather row and sensor rows survive."""
     from custom_components.metservice_weather.weather import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from homeassistant.helpers import entity_registry as er
 
     entry = MockConfigEntry(
@@ -799,7 +799,7 @@ async def test_weather_setup_removes_stale_weather_registry_entries(hass):
 async def test_weather_stale_removal_creates_removed_entity_issue_when_referenced(hass):
     """A stale weather-domain row still referenced by an automation gets a removed_entity issue before removal."""
     from custom_components.metservice_weather.weather import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers import issue_registry as ir
     from homeassistant.util import slugify
@@ -852,7 +852,7 @@ async def test_self_corrected_user_weather_stale_removal_without_references_stay
 ):
     """A stale weather-domain row with no references is removed without any removed_entity issue."""
     from custom_components.metservice_weather.weather import async_setup_entry
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers import issue_registry as ir
     from homeassistant.util import slugify
