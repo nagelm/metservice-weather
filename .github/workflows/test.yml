@@ -28,5 +28,13 @@ jobs:
       - name: "Install requirements"
         run: python3 -m pip install -r requirements.txt -r requirements-test.txt
 
+      # Home Assistant pins its transitive dependencies (habluetooth and others)
+      # in package_constraints.txt, which ships in the homeassistant wheel.
+      # Re-resolve against it so the test env matches the HA release under test.
+      - name: "Apply Home Assistant package constraints"
+        run: |
+          constraints="$(python3 -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          python3 -m pip install -r requirements.txt -r requirements-test.txt -c "$constraints"
+
       - name: "Run pytest (coverage gate from pyproject.toml)"
         run: python3 -m pytest tests/
