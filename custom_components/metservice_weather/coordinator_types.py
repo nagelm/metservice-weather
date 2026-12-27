@@ -108,6 +108,57 @@ def _find_module(modules: list, key: str) -> dict:
     return {}
 
 
+def _resolve_rainfall(
+    obs: dict,
+    hourly_entries: list[HourlyEntry],
+    observed_count: int | None,
+    now: datetime,
+) -> float | None:
+    """Last-hour rainfall: observations block first, else the graph's observed series."""
+    rainfall = _safe_float(_get(obs, "rain", "0", "rainfall"))
+    if rainfall is not None:
+        return rainfall
+    # Some stations omit rainfall from observations; the graph carries it hourly.
+    rainfall = _recent_observed_rainfall(hourly_entries, observed_count, now)
+    if rainfall is not None:
+        _LOGGER.debug(
+            "Observations block lacks rainfall; using the most recent "
+            "observed hour from the hourly graph (%.1f mm)",
+            rainfall,
+        )
+    return rainfall
+
+
+def _recent_observed_rainfall(
+    hourly_entries: list[HourlyEntry], observed_count: int | None, now: datetime
+) -> float | None:
+    """Rainfall of the most recent observed hour from the hourly graph series.
+
+    The graph's leading ``observed_count`` columns are station observations
+    and the rest are forecasts; only the observed ones count here. Columns
+    are per-hour buckets rather than a running total, so the value is the
+    newest bucket at or before the current hour.
+    """
+    now_floor = now.replace(minute=0, second=0, microsecond=0)
+    latest: tuple[datetime, HourlyEntry] | None = None
+    for h in hourly_entries[: observed_count or 0]:
+        # A 0.0 mm reading is a valid measurement; skip only missing data.
+        if not h.datetime or h.rainfall is None:
+            continue
+        try:
+            parsed = datetime.fromisoformat(h.datetime)
+            # The current hour's column belongs to "now"; only strictly
+            # future columns are dropped, mirroring the future_hourly filter.
+            if parsed > now_floor:
+                continue
+        except ValueError, TypeError:
+            # Malformed timestamp, or an aware stamp against a naive floor.
+            continue
+        if latest is None or parsed > latest[0]:
+            latest = (parsed, h)
+    return latest[1].rainfall if latest else None
+
+
 def _scan_forecasts(day: Any, key: str) -> Any:
     """Return the first non-None `key` from forecasts entries, else the day level."""
     if not isinstance(day, dict):
@@ -475,6 +526,8 @@ def normalize_public_data(
         if isinstance(h, dict)
     ]
 
+    rainfall_last_hour = _resolve_rainfall(obs, hourly_entries, hourly_skip, now)
+
     raw_days = (
         _get(daily, "layout", "primary", "slots", "main", "modules", "0", "days") or []
     )
@@ -620,7 +673,7 @@ def normalize_public_data(
         wind_gust=_safe_float(_get(obs, "wind", "0", "gustSpeed")),
         wind_direction=_get(obs, "wind", "0", "direction"),
         wind_strength=_get(obs, "wind", "0", "strength"),
-        rainfall=_safe_float(_get(obs, "rain", "0", "rainfall")),
+        rainfall=rainfall_last_hour,
         condition=day0.get("condition"),
         forecast_text=_scan_forecasts(day0, "statement"),
         issued_at=day0.get("issuedAt"),
