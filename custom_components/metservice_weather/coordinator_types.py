@@ -129,6 +129,11 @@ def _resolve_rainfall(
     return rainfall
 
 
+# A station that stops reporting must not linger on the sensor as "Rain
+# last hour"; graph buckets older than this are treated as no data.
+_OBSERVED_RAINFALL_MAX_AGE = timedelta(hours=2)
+
+
 def _recent_observed_rainfall(
     hourly_entries: list[HourlyEntry], observed_count: int | None, now: datetime
 ) -> float | None:
@@ -137,7 +142,8 @@ def _recent_observed_rainfall(
     The graph's leading ``observed_count`` columns are station observations
     and the rest are forecasts; only the observed ones count here. Columns
     are per-hour buckets rather than a running total, so the value is the
-    newest bucket at or before the current hour.
+    newest bucket at or before the current hour, provided it is no older
+    than ``_OBSERVED_RAINFALL_MAX_AGE``.
     """
     now_floor = now.replace(minute=0, second=0, microsecond=0)
     latest: tuple[datetime, HourlyEntry] | None = None
@@ -150,6 +156,10 @@ def _recent_observed_rainfall(
             # The current hour's column belongs to "now"; only strictly
             # future columns are dropped, mirroring the future_hourly filter.
             if parsed > now_floor:
+                continue
+            # Drop stale buckets: once a station stops reporting, its last
+            # observed hour must not keep showing as "Rain last hour".
+            if now - parsed > _OBSERVED_RAINFALL_MAX_AGE:
                 continue
         except ValueError, TypeError:
             # Malformed timestamp, or an aware stamp against a naive floor.

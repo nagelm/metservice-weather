@@ -1839,7 +1839,7 @@ def test_rainfall_fallback_ignores_columns_after_now_floor():
 
 def test_rainfall_fallback_skips_malformed_and_missing_rainfall_columns():
     """Unparseable dates and columns without rainfall are skipped; the latest valid hour wins."""
-    now = datetime.fromisoformat("2026-07-16T06:15:00+12:00")
+    now = datetime.fromisoformat("2026-07-16T05:45:00+12:00")
     columns = [
         _hourly_column("2026-07-16T04:00:00+12:00", 0.7),
         _hourly_column("2026-07-16T05:00:00+12:00", None),
@@ -1850,3 +1850,46 @@ def test_rainfall_fallback_skips_malformed_and_missing_rainfall_columns():
     )
     result = normalize_public_data(current, {}, now=now)
     assert result.rainfall == 0.7
+
+
+def test_rainfall_fallback_ignores_graph_hours_older_than_two_hours():
+    """A station that stopped reporting must not linger as "Rain last hour"."""
+    now = datetime.fromisoformat("2026-07-16T06:15:00+12:00")
+    columns = [
+        _hourly_column("2026-07-16T03:00:00+12:00", 4.0),  # 3h15m old
+        _hourly_column("2026-07-16T04:00:00+12:00", 2.5),  # 2h15m old
+    ]
+    current = _rainfall_fallback_payload(
+        {"rain": [{"relativeHumidity": 61}]}, columns, skip=2
+    )
+    result = normalize_public_data(current, {}, now=now)
+    assert result.rainfall is None
+
+
+def test_rainfall_fallback_keeps_hours_within_the_two_hour_window():
+    """Stale buckets are skipped, but a bucket inside the window still wins."""
+    now = datetime.fromisoformat("2026-07-16T06:15:00+12:00")
+    columns = [
+        _hourly_column("2026-07-16T03:00:00+12:00", 4.0),  # 3h15m old
+        _hourly_column("2026-07-16T04:00:00+12:00", 2.5),  # 2h15m old
+        _hourly_column("2026-07-16T05:00:00+12:00", 1.2),  # 1h15m old
+    ]
+    current = _rainfall_fallback_payload(
+        {"rain": [{"relativeHumidity": 61}]}, columns, skip=3
+    )
+    result = normalize_public_data(current, {}, now=now)
+    assert result.rainfall == 1.2
+
+
+def test_rainfall_fallback_boundary_at_exactly_two_hours_still_counts():
+    """The cutoff is strict: a bucket exactly two hours old is still fresh."""
+    now = datetime.fromisoformat("2026-07-16T06:00:00+12:00")
+    columns = [
+        _hourly_column("2026-07-16T03:00:00+12:00", 4.0),  # 3h old
+        _hourly_column("2026-07-16T04:00:00+12:00", 2.5),  # exactly 2h old
+    ]
+    current = _rainfall_fallback_payload(
+        {"rain": [{"relativeHumidity": 61}]}, columns, skip=2
+    )
+    result = normalize_public_data(current, {}, now=now)
+    assert result.rainfall == 2.5
